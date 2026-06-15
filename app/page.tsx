@@ -2,12 +2,20 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useState } from "react";
 
-const WHATSAPP_NUMBER = "919999999999";
-const PHONE_NUMBER = "+91 99999 99999";
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919999999999";
+const PHONE_NUMBER = process.env.NEXT_PUBLIC_PHONE_NUMBER ?? "+91 99999 99999";
+const COMPANY_ADDRESS =
+  process.env.NEXT_PUBLIC_COMPANY_ADDRESS ?? "Ojas Enterprises, Industrial Area, India";
+const COMPANY_GSTIN = process.env.NEXT_PUBLIC_GSTIN ?? "Not Available";
+const COMPANY_EMAIL = process.env.NEXT_PUBLIC_COMPANY_EMAIL ?? "info@ojasenterprises.in";
+const SOCIAL_LINKEDIN = process.env.NEXT_PUBLIC_LINKEDIN_URL ?? "https://www.linkedin.com";
+const SOCIAL_INSTAGRAM = process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "https://www.instagram.com";
+const SOCIAL_YOUTUBE = process.env.NEXT_PUBLIC_YOUTUBE_URL ?? "https://www.youtube.com";
 const WHATSAPP_MESSAGE =
   "Hello Ojas Enterprises, I would like to receive a quotation regarding your industrial services.";
+const CALL_LINK = `tel:${PHONE_NUMBER.replaceAll(" ", "")}`;
 
 const services = [
   {
@@ -58,10 +66,6 @@ const faqs: Record<string, string> = {
     "Yes. We provide continued post-delivery and after-sales assistance for dependable long-term operations.",
 };
 
-const floatingWhatsapp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  WHATSAPP_MESSAGE,
-)}`;
-
 const counters = [
   { label: "Projects Completed", value: "300+" },
   { label: "Industrial Clients", value: "120+" },
@@ -110,11 +114,18 @@ export default function Home() {
       text: "Hello! I am Ojas Industrial Assistant. Ask me about services, rentals, safety, quotation, or support.",
     },
   ]);
+  const [contactForm, setContactForm] = useState({
+    name: "",
+    phone: "",
+    message: "",
+  });
 
-  const callLink = useMemo(
-    () => `tel:${PHONE_NUMBER.replaceAll(" ", "")}`,
-    [],
-  );
+  const floatingWhatsapp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    WHATSAPP_MESSAGE,
+  )}`;
+  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(
+    COMPANY_ADDRESS,
+  )}&output=embed`;
 
   const replyFor = (question: string) => {
     const normalized = question.trim().toLowerCase();
@@ -141,6 +152,16 @@ export default function Home() {
     askBot(query);
   };
 
+  const handleContactSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const contactMessage = `Hello Ojas Enterprises, I would like to receive a quotation regarding your industrial services.\n\nName: ${contactForm.name || "Not provided"}\nPhone: ${contactForm.phone || "Not provided"}\nMessage: ${contactForm.message || "Not provided"}`;
+    window.open(
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(contactMessage)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
+
   return (
     <div className="bg-white text-slate-800">
       <a
@@ -152,7 +173,7 @@ export default function Home() {
         WhatsApp
       </a>
       <a
-        href={callLink}
+        href={CALL_LINK}
         className="fixed bottom-8 right-5 z-50 rounded-full bg-[#FBC02D] px-5 py-3 text-sm font-semibold text-[#0D47A1] shadow-lg hover:opacity-95"
       >
         Call Now
@@ -387,22 +408,44 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-8 px-6 md:grid-cols-2">
           <div>
             <h2 className="text-3xl font-bold text-[#0D47A1]">Contact Us</h2>
-            <p className="mt-4 text-slate-600">Address: Ojas Enterprises, Industrial Area (as per company brochure).</p>
+            <p className="mt-4 text-slate-600">Address: {COMPANY_ADDRESS}</p>
             <p className="mt-2 text-slate-600">Mobile: {PHONE_NUMBER}</p>
-            <p className="mt-2 text-slate-600">GSTIN: As provided in official company brochure.</p>
+            <p className="mt-2 text-slate-600">GSTIN: {COMPANY_GSTIN}</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a href={callLink} className="rounded-lg bg-[#0D47A1] px-4 py-2 text-sm font-semibold text-white">
+              <a href={CALL_LINK} className="rounded-lg bg-[#0D47A1] px-4 py-2 text-sm font-semibold text-white">
                 Click to Call
               </a>
               <a href={floatingWhatsapp} target="_blank" rel="noreferrer" className="rounded-lg bg-[#FBC02D] px-4 py-2 text-sm font-semibold text-[#0D47A1]">
                 WhatsApp
               </a>
             </div>
-            <form className="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-              <input placeholder="Name" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <input placeholder="Phone" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <textarea placeholder="Message" rows={4} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <button type="button" className="rounded-lg bg-[#0D47A1] px-4 py-2 text-sm font-semibold text-white">
+            <form onSubmit={handleContactSubmit} className="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+              <input
+                value={contactForm.name}
+                onChange={(event) =>
+                  setContactForm((prev) => ({ ...prev, name: event.target.value }))
+                }
+                placeholder="Name"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              <input
+                value={contactForm.phone}
+                onChange={(event) =>
+                  setContactForm((prev) => ({ ...prev, phone: event.target.value }))
+                }
+                placeholder="Phone"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              <textarea
+                value={contactForm.message}
+                onChange={(event) =>
+                  setContactForm((prev) => ({ ...prev, message: event.target.value }))
+                }
+                placeholder="Message"
+                rows={4}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              <button type="submit" className="rounded-lg bg-[#0D47A1] px-4 py-2 text-sm font-semibold text-white">
                 Submit Enquiry
               </button>
             </form>
@@ -412,7 +455,7 @@ export default function Home() {
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             className="h-[430px] w-full rounded-2xl border border-slate-200"
-            src="https://www.google.com/maps?q=India&output=embed"
+            src={mapSrc}
           />
         </div>
       </section>
@@ -434,11 +477,15 @@ export default function Home() {
           <div>
             <p className="font-semibold">Contact</p>
             <p className="mt-2 text-sm text-blue-100">{PHONE_NUMBER}</p>
-            <p className="text-sm text-blue-100">info@ojasenterprises.in</p>
+            <a href={`mailto:${COMPANY_EMAIL}`} className="text-sm text-blue-100 underline-offset-2 hover:underline">{COMPANY_EMAIL}</a>
           </div>
           <div>
             <p className="font-semibold">Social</p>
-            <p className="mt-2 text-sm text-blue-100">LinkedIn • Instagram • YouTube</p>
+            <div className="mt-2 flex gap-3 text-sm text-blue-100">
+              <a href={SOCIAL_LINKEDIN} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">LinkedIn</a>
+              <a href={SOCIAL_INSTAGRAM} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">Instagram</a>
+              <a href={SOCIAL_YOUTUBE} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">YouTube</a>
+            </div>
           </div>
         </div>
         <p className="mt-8 text-center text-xs text-blue-100">© {new Date().getFullYear()} Ojas Enterprises. All Rights Reserved.</p>

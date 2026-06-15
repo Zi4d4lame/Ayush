@@ -1,4 +1,4 @@
-# Ayush
+# Ojas Enterprises Website
 
 Premium, light-themed Next.js website for **Ojas Enterprises**.
 
